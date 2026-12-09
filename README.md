@@ -340,6 +340,17 @@ For development with automatic restarts:
 npm run dev
 ```
 
+### Useful development commands
+
+Run these from the indicated directory:
+
+| Command | Directory | Purpose |
+|---|---|---|
+| `npm install` | `server/` | Install backend dependencies |
+| `npm start` | `server/` | Start the Express API |
+| `npm run dev` | `server/` | Start the API with Nodemon |
+| `python -m http.server 5501` | Project root | Serve frontend files over HTTP |
+
 ### 5. Start the frontend
 
 Open a second terminal in the project root:
