@@ -462,6 +462,8 @@ The `Trip` model stores the client-side trip document, while the `Expense` model
 6. Protected frontend requests send the token as a Bearer header.
 7. `auth.middleware.js` verifies the token before protected route handlers run.
 
+
+
 ## Frontend organisation
 
 The frontend intentionally uses ordered classic scripts instead of a bundler:
@@ -482,7 +484,18 @@ flowchart TD
     L --> M[10-auth.js]
     M --> N[11-app-init-and-sharing.js]
     N --> O[12-packing-renderer.js]
+
 ```
+## Project Collaboration
+
+This project is developed collaboratively using GitHub.
+
+
+
+### Version Control
+- Git
+- GitHub
+- Feature branches and commits
 
 React is used only where it adds value without forcing a risky rewrite:
 
