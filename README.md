@@ -517,6 +517,17 @@ switchTab('debts')     → Settlement calculations
 - Automated unit, integration, and end-to-end tests should be added before production deployment.
 - A production deployment should serve the frontend and API over HTTPS with secure cookie or token-storage practices.
 
+### Production readiness checklist
+
+- [ ] Use a strong production `JWT_SECRET`.
+- [ ] Keep `.env` and database credentials out of version control.
+- [ ] Move receipt storage to durable object storage.
+- [ ] Put the frontend and API behind HTTPS.
+- [ ] Restrict CORS to the deployed frontend origin.
+- [ ] Add automated API and browser tests.
+- [ ] Add logging and monitoring for failed requests.
+- [ ] Configure backups for MongoDB.
+
 ## Viva explanation
 
 > TripSplit is a full-stack group travel planning application. The frontend uses HTML5, CSS3, vanilla JavaScript, and a small React component for the Dashboard's Recent Journeys section. The backend is a Node.js and Express REST API. MongoDB stores users, trips, and expenses through Mongoose. JWT authenticates protected requests, bcryptjs hashes passwords, and Multer handles receipt uploads. The application is modularised into HTML partials, ordered JavaScript feature files, CSS feature files, backend routes, models, and middleware.
