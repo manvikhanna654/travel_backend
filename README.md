@@ -257,6 +257,20 @@ All protected requests use:
 Authorization: Bearer <JWT_TOKEN>
 ```
 
+### Where the routes live in the code
+
+| Responsibility | Source file |
+|---|---|
+| Route mounting and middleware | `server/server.js` |
+| Authentication handlers | `server/routes/auth.routes.js` |
+| Trip handlers | `server/routes/trips.routes.js` |
+| Expense handlers | `server/routes/expenses.routes.js` |
+| Health check | `server/routes/health.routes.js` |
+| Receipt upload and retrieval | `server/routes/uploads.routes.js` |
+| JWT verification | `server/middleware/auth.middleware.js` |
+
+For example, `server.js` mounts `/api/trips`, while `trips.routes.js` defines `GET /`, `POST /`, `GET /:tripId`, and `DELETE /:tripId`. Together they form the complete `/api/trips` endpoints.
+
 ## Application flow
 
 ```mermaid
