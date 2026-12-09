@@ -544,6 +544,15 @@ switchTab('debts')     → Settlement calculations
 | Why is a local server required? | The app shell loads HTML partials with `fetch`, which browsers restrict for `file://` pages. |
 | How are group debts simplified? | Traveller balances are calculated and matched into a reduced set of payments. |
 
+### Contribution workflow
+
+1. Create a feature branch from `main`.
+2. Keep frontend, backend, and documentation changes focused.
+3. Run the application locally and verify the affected flow.
+4. Check JavaScript syntax and review the diff.
+5. Commit with a short, descriptive message.
+6. Open a pull request with screenshots for visible UI changes.
+
 ## License
 
 No license has been declared yet. Add a `LICENSE` file before distributing the project publicly.
