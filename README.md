@@ -470,6 +470,18 @@ React is used only where it adds value without forcing a risky rewrite:
 
 > TripSplit is a full-stack group travel planning application. The frontend uses HTML5, CSS3, vanilla JavaScript, and a small React component for the Dashboard's Recent Journeys section. The backend is a Node.js and Express REST API. MongoDB stores users, trips, and expenses through Mongoose. JWT authenticates protected requests, bcryptjs hashes passwords, and Multer handles receipt uploads. The application is modularised into HTML partials, ordered JavaScript feature files, CSS feature files, backend routes, models, and middleware.
 
+### Likely viva questions
+
+| Question | Short answer |
+|---|---|
+| Why use Express? | It provides a lightweight structure for REST endpoints and middleware. |
+| Why use MongoDB? | Trip data has nested, evolving sections such as itinerary, polls, cafes, and packing items. |
+| How are passwords protected? | bcryptjs hashes passwords before storage and compares hashes during login. |
+| How are protected routes secured? | A JWT is sent in the Bearer header and verified by authentication middleware. |
+| Why is React only used in one area? | It demonstrates component-based rendering while avoiding a risky rewrite of the stable vanilla-JS modules. |
+| Why is a local server required? | The app shell loads HTML partials with `fetch`, which browsers restrict for `file://` pages. |
+| How are group debts simplified? | Traveller balances are calculated and matched into a reduced set of payments. |
+
 ## License
 
 No license has been declared yet. Add a `LICENSE` file before distributing the project publicly.
