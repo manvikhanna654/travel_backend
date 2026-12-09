@@ -367,6 +367,17 @@ http://127.0.0.1:5501/stage-1/index.html
 
 The feature partials are loaded with `fetch`, so opening the reorganised app directly with `file://` is not recommended.
 
+### Quick demo checklist
+
+For a short demonstration, use this order:
+
+1. Open the landing page and create or log in to an account.
+2. Create a trip with a destination, dates, budget, and travellers.
+3. Open the trip workspace and add one expense.
+4. Add an itinerary day and activity suggestion.
+5. Add a packing item and mark it as packed.
+6. Open **Settle Up** to demonstrate balance calculation.
+
 ## Environment variables
 
 Create `server/.env` with values similar to:
