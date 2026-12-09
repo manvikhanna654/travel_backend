@@ -1,109 +1,391 @@
 # TripSplit
 
-TripSplit is a responsive, scrapbook-style travel planner for groups. It helps friends and families organise a trip in one place: plan each day, log shared expenses, track a budget, build a packing list, discover cafes, and calculate who should pay whom at the end.
+> A shared travel journal for planning trips, tracking group expenses, voting on activities, discovering places, and settling up fairly.
 
-## Key features
+TripSplit is a scrapbook-inspired group travel planner. It combines trip planning and expense management in one responsive web application so a group can organise the details of a journey without losing the fun of the journey itself.
 
-### Trip management
+## Contents
 
-- Create trips with a name, destination, travel dates, budget, and travellers.
-- View recent trips as journal cards with destination imagery, trip status, spending, confirmed activities, and date countdowns.
-- Delete trips when they are no longer needed.
+- [What the project does](#what-the-project-does)
+- [Feature overview](#feature-overview)
+- [Architecture](#architecture)
+- [Technology stack](#technology-stack)
+- [Project structure](#project-structure)
+- [API routes](#api-routes)
+- [Application flow](#application-flow)
+- [Getting started](#getting-started)
+- [Environment variables](#environment-variables)
+- [Data and authentication](#data-and-authentication)
+- [Frontend organisation](#frontend-organisation)
+- [Limitations and future improvements](#limitations-and-future-improvements)
+- [Viva explanation](#viva-explanation)
 
-### Expenses and budget
+## What the project does
 
-- Add an expense with description, amount, category, payer, and selected people to split it with.
-- Track spending across Food, Stay, Transport, Activities, and Miscellaneous categories.
-- See total spent, per-person spending, receipt count, category totals, and a Chart.js doughnut chart.
-- Set an optional budget and monitor progress; the indicator highlights when spending exceeds it.
-- Mark expenses settled or remove incorrect entries.
+TripSplit gives a travelling group one place to:
 
-### Settle up
+- Create and manage trips.
+- Add travellers, dates, destinations, and budgets.
+- Build an itinerary with activity suggestions and voting.
+- Record shared expenses and split them between travellers.
+- View spending summaries and a Chart.js category chart.
+- Upload and view expense receipts.
+- Track packing progress.
+- Search for cafe ideas and add them to an itinerary day.
+- Calculate simplified settlements between travellers.
+- Share a trip using a cloud-link workflow when JSONBin configuration is available.
 
-- Calculates every traveller's balance from all unsettled expenses.
-- Minimises the number of payments needed to clear group debts.
-- Provides a printable settlement summary using the browser print dialog.
+## Feature overview
 
-### Itinerary and voting
+| Area | What it provides | Main implementation |
+|---|---|---|
+| Authentication | Sign up, log in, JWT session, log out | Express, MongoDB, bcryptjs, JWT |
+| Dashboard | Recent journey cards, empty state, trip creation entry point | HTML, CSS, vanilla JavaScript, React trip-list component |
+| Trip planning | Trip metadata, travellers, dates, destination, budget | `js/03-ui-and-trip-creation.js` |
+| Expenses | Add, remove, settle, split, categorise, and summarise expenses | `js/05-trip-and-expenses.js` |
+| Budget analytics | Total spent, per-person share, budget progress, category chart | Vanilla JavaScript and Chart.js |
+| Itinerary | Days, activities, voting, confirmation, deletion | `js/08-itinerary-cafes-packing.js` |
+| Cafes | City-based cafe suggestions and itinerary check-in | `js/08-itinerary-cafes-packing.js` |
+| Packing | Add, check off, remove, and count packing items | `js/12-packing-renderer.js` |
+| Settlements | Balance calculation and reduced payment suggestions | `js/06-debts.js` |
+| Weather | Geocoding, forecast, air quality, and weather card | Open-Meteo and `js/02-weather.js` |
+| Receipts | Image/PDF upload and protected retrieval | Express and Multer |
 
-- Add days to a trip and create activity suggestions for each day.
-- Upvote or downvote activities; the highest-rated suggestion is automatically marked as confirmed.
-- Remove individual activities or an entire day when plans change.
+## Architecture
 
-### Cafes and packing
+TripSplit uses a static frontend with an Express/MongoDB backend. The frontend has no bundler: the app shell loads HTML partials first, then `app.js` loads the ordered feature scripts from `js/`.
 
-- Search for cafes by city using the Foursquare Places API.
-- Add a selected cafe directly to an itinerary day.
-- If cafe search is unavailable, the app shows sample cafe suggestions so the screen remains useful.
-- Add, tick off, and remove packing-list items; progress is shown as packed items out of total items.
+```mermaid
+flowchart LR
+    User[User in browser]
+    Landing[Landing page\nHTML + CSS]
+    Shell[index.html\napp-shell.js]
+    Partials[HTML feature partials\nhtml/]
+    Loader[app.js\nordered script loader]
+    Features[js/ feature files]
+    React[React 18\nRecent Journeys component]
+    API[Express REST API\nserver/]
+    Auth[JWT + bcryptjs]
+    DB[(MongoDB\ntripsplit database)]
+    Weather[Open-Meteo APIs]
+    Assets[Unsplash images\nGoogle Fonts\nMaterial Symbols]
 
-## Getting started
+    User --> Landing
+    User --> Shell
+    Shell --> Partials
+    Shell --> Loader
+    Loader --> Features
+    Features --> React
+    Features --> API
+    Features --> Weather
+    Landing --> Assets
+    Shell --> Assets
+    API --> Auth
+    API --> DB
+```
 
-TripSplit has no build process or package installation. It is a static front-end project whose page sections are loaded as HTML feature partials.
+### Request and storage flow
 
-1. Download or clone this project.
-2. Run the folder through a local static server such as VS Code Live Server. The feature partials are loaded with `fetch`, so direct `file://` opening is not supported for the reorganised app shell.
-3. Select **New Trip**, enter your trip details, and add at least one traveller.
-4. Use the tabs in the trip screen to manage expenses, itinerary, cafes, packing, and settlements.
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant F as Frontend JavaScript
+    participant E as Express API
+    participant M as MongoDB
 
-For best results, run it through a local static server such as VS Code Live Server. Opening `index.html` directly still supports the primary app features.
+    B->>F: User submits login or trip action
+    F->>E: fetch('/api/...') with JSON and Bearer token
+    E->>E: Validate request and authenticate JWT
+    E->>M: Read or write User, Trip, or Expense
+    M-->>E: Stored document or query result
+    E-->>F: JSON response
+    F-->>B: Update page and dashboard state
+```
+
+## Technology stack
+
+### Frontend
+
+- HTML5 for structure and form controls.
+- CSS3 for responsive layouts, scrapbook visuals, animations, print styles, and mobile navigation.
+- Vanilla JavaScript for application state, calculations, event handlers, rendering, API calls, and browser storage.
+- React 18 and ReactDOM 18 through CDN scripts. React is intentionally limited to the Dashboard's Recent Journeys/trip-list area so the existing application remains stable.
+- Chart.js through CDN for the expense-category doughnut chart.
+- Google Fonts and Material Symbols for typography and interface icons.
+
+### Backend
+
+- Node.js runtime.
+- Express 5 REST API.
+- MongoDB database.
+- Mongoose ODM for User, Trip, and Expense models.
+- JWT for authenticated sessions.
+- bcryptjs for password hashing and comparison.
+- Multer for receipt uploads.
+- CORS for frontend-to-backend requests.
+- dotenv for environment configuration.
+- Nodemon for development restarts.
+
+### External services and assets
+
+- Open-Meteo geocoding API for destination lookup.
+- Open-Meteo forecast API for current weather.
+- Open-Meteo air-quality API for AQI data.
+- Unsplash-hosted images for destination and cafe visuals.
+- JSONBin helper functions exist for optional shared-link cloud sync; they are disabled until a key is configured.
 
 ## Project structure
 
 ```text
 travel/
-|-- index.html   # App shell and shared document metadata
-|-- app-shell.js # Loads the HTML feature partials before app.js
-|-- html/        # Auth, header, dashboard, trip, modal, and navigation markup
-|-- styles/      # Feature-specific CSS entry files
-|-- styles.css   # Shared design system and legacy component styles
-|-- app.js       # App state, rendering, calculations, and event handlers
-|-- js/          # Ordered feature scripts loaded by app.js
-|-- server/      # Express backend with auth, trips, and expenses API
-|   |-- server.js
-|   |-- models/
-|   |-- routes/
-|   |-- middleware/
-|   |-- .env.example
-|   `-- package.json
-`-- README.md    # Project documentation
+├── index.html                         # Main authenticated app shell
+├── app-shell.js                       # Loads HTML partials in parallel
+├── app.js                             # Loads feature JavaScript in order
+├── html/                              # HTML feature partials
+│   ├── auth.html
+│   ├── dashboard.html
+│   ├── trip-shell.html
+│   ├── expenses.html
+│   ├── itinerary.html
+│   ├── cafes.html
+│   ├── packing.html
+│   ├── polls.html
+│   ├── debts.html
+│   ├── header.html
+│   ├── navigation.html
+│   └── modals.html
+├── js/                                # Ordered frontend feature scripts
+│   ├── 01-core.js                     # State, API helper, trip persistence, page switching
+│   ├── 02-weather.js                  # Weather and air-quality integration
+│   ├── 03-ui-and-trip-creation.js     # Tabs, modals, traveller input, trip creation
+│   ├── 04-dashboard.js                # Dashboard cards and recent journeys
+│   ├── 05-trip-and-expenses.js        # Trip page, expenses, charts, receipts
+│   ├── 06-debts.js                    # Balances and settlement simplification
+│   ├── 07-polls.js                    # Poll creation, reactions, and voting
+│   ├── 08-itinerary-cafes-packing.js  # Itinerary, cafes, and base packing functions
+│   ├── 09-cloud-sync.js               # Optional JSONBin helpers
+│   ├── 10-auth.js                     # Auth modal and authenticated requests
+│   ├── 11-app-init-and-sharing.js     # Startup, shared links, and guest names
+│   ├── 12-packing-renderer.js         # Final scrapbook packing-list renderer
+│   └── dashboard-react.js             # React component for the trip-list area
+├── styles.css                         # Shared styles and legacy component styles
+├── styles/                            # Feature-specific CSS files
+├── stage-1/                           # Public landing page and standalone auth screen
+├── server/                            # Express backend
+│   ├── server.js                      # Server setup and route mounting
+│   ├── routes/                        # REST endpoint definitions
+│   ├── models/                        # Mongoose schemas
+│   ├── middleware/                    # JWT authentication middleware
+│   ├── package.json                   # Backend dependencies and scripts
+│   └── .env.example                   # Environment variable template
+└── README.md                          # Project documentation
 ```
 
-## Technologies used
+## API routes
 
-| Technology | Purpose |
-|---|---|
-| HTML5 | Application structure and accessible form controls |
-| CSS3 | Responsive layout, mobile navigation, journal-card visual style, and print view |
-| Vanilla JavaScript | UI rendering, local state, trip planning, and expense calculations |
-| Chart.js | Spending-category doughnut chart |
-| Google Fonts and Material Symbols | Typography and interface icons |
-| Foursquare Places API | Cafe search results by city |
-| Unsplash Source Images | Destination images on trip cards |
+The backend runs at `http://localhost:5000` by default. Routes are mounted in `server/server.js` and implemented in `server/routes/`.
 
-## How data is stored
+### Health
 
-The Express backend stores users and complete trip documents in the local MongoDB database named `tripsplit`. A trip document includes its metadata, travelers, expenses, itinerary, cafes, packing list, polls, and settlement data.
+| Method | Endpoint | Purpose | Authentication |
+|---|---|---|---|
+| `GET` | `/api/health` | Confirms that the API is available | No |
 
-The browser stores only the current user summary and JWT session token in `localStorage`. Existing `ts_trips` data is migrated to MongoDB when the authenticated app loads.
+### Authentication
 
-## Cafe search configuration
+| Method | Endpoint | Purpose | Authentication |
+|---|---|---|---|
+| `POST` | `/api/auth/signup` | Creates a user and returns a JWT | No |
+| `POST` | `/api/auth/login` | Validates credentials and returns a JWT | No |
 
-Cafe search still calls the Foursquare Places API from `app.js`. Before publishing the app, move that request to the Express backend so the API key is not exposed to browsers.
+### Trips
 
-If the API request fails, TripSplit automatically displays sample cafes instead of showing an error.
+| Method | Endpoint | Purpose | Authentication |
+|---|---|---|---|
+| `GET` | `/api/trips` | Lists trips owned by or shared with the user | JWT |
+| `POST` | `/api/trips` | Creates or updates a trip document | JWT |
+| `GET` | `/api/trips/:tripId` | Retrieves one accessible trip | JWT |
+| `DELETE` | `/api/trips/:tripId` | Deletes a trip owned by the user | JWT |
 
-## Current limitations
+### Expenses
 
-- Currency is currently fixed to USD (`$`).
-- Data is local to one browser; there is no login, cloud sync, or real-time collaboration.
-- The app does not include editing for existing trip details or expense records; they can be removed and added again.
-- Itinerary votes are shared only within the saved browser data, not across separate users.
+| Method | Endpoint | Purpose | Authentication |
+|---|---|---|---|
+| `GET` | `/api/expenses/trip/:tripId` | Lists expenses for an accessible trip | JWT |
+| `POST` | `/api/expenses/trip/:tripId` | Adds an expense to a trip | JWT |
+| `DELETE` | `/api/expenses/:expenseId` | Deletes an accessible expense | JWT |
 
-## Future improvements
+### Receipts
 
-- User accounts and cloud-synchronised trips
-- Multi-currency support and custom currency selection
-- Edit forms for trips, activities, and expenses
-- Receipt uploads and exportable trip reports
-- Shared live collaboration and notifications
+| Method | Endpoint | Purpose | Authentication |
+|---|---|---|---|
+| `POST` | `/api/uploads/receipts` | Uploads a JPEG, PNG, WebP, or PDF receipt | JWT |
+| `GET` | `/api/uploads/receipts/:filename` | Retrieves a protected receipt file | JWT |
+
+All protected requests use:
+
+```http
+Authorization: Bearer <JWT_TOKEN>
+```
+
+## Application flow
+
+```mermaid
+stateDiagram-v2
+    [*] --> Landing
+    Landing --> Auth: Start journal
+    Auth --> Dashboard: Successful login/signup
+    Dashboard --> NewTrip: Create trip
+    NewTrip --> TripWorkspace: Save trip
+    Dashboard --> TripWorkspace: Open existing trip
+    TripWorkspace --> Expenses
+    TripWorkspace --> Itinerary
+    TripWorkspace --> Cafes
+    TripWorkspace --> Packing
+    TripWorkspace --> Polls
+    TripWorkspace --> Settlements
+    Expenses --> TripWorkspace
+    Itinerary --> TripWorkspace
+    Cafes --> TripWorkspace
+    Packing --> TripWorkspace
+    Polls --> TripWorkspace
+    Settlements --> TripWorkspace
+    TripWorkspace --> Dashboard: Back to journals
+    Dashboard --> Landing: Log out
+```
+
+## Getting started
+
+### Prerequisites
+
+- Node.js 18 or newer.
+- npm.
+- MongoDB local instance or MongoDB Atlas connection.
+- Python 3, VS Code Live Server, or another static HTTP server for the frontend.
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/manvikhanna654/travel_backend.git
+cd travel_backend
+```
+
+### 2. Install backend dependencies
+
+```bash
+cd server
+npm install
+```
+
+### 3. Configure the backend
+
+Create `server/.env` from `server/.env.example` and set the MongoDB connection string and JWT secret.
+
+### 4. Start the backend
+
+From the `server` folder:
+
+```bash
+npm start
+```
+
+The API starts at `http://localhost:5000`.
+
+For development with automatic restarts:
+
+```bash
+npm run dev
+```
+
+### 5. Start the frontend
+
+Open a second terminal in the project root:
+
+```bash
+python -m http.server 5501
+```
+
+Open:
+
+```text
+http://127.0.0.1:5501/stage-1/index.html
+```
+
+The feature partials are loaded with `fetch`, so opening the reorganised app directly with `file://` is not recommended.
+
+## Environment variables
+
+Create `server/.env` with values similar to:
+
+```env
+PORT=5000
+MONGODB_URI=mongodb://127.0.0.1:27017/tripsplit
+JWT_SECRET=replace-with-a-long-random-secret
+```
+
+Never commit real database credentials or JWT secrets. The `.env` file should remain local.
+
+## Data and authentication
+
+### Database models
+
+- `User`: name, email, and hashed password.
+- `Trip`: owner, members, client trip ID, and the complete trip data object.
+- `Expense`: trip, description, amount, category, payer, split participants, and settlement state.
+
+### Authentication flow
+
+1. The user signs up or logs in.
+2. The server verifies or creates the user.
+3. Passwords are hashed and compared with bcryptjs.
+4. The server returns a JWT valid for seven days.
+5. The browser stores the token in `localStorage`.
+6. Protected frontend requests send the token as a Bearer header.
+7. `auth.middleware.js` verifies the token before protected route handlers run.
+
+## Frontend organisation
+
+The frontend intentionally uses ordered classic scripts instead of a bundler:
+
+```mermaid
+flowchart TD
+    A[app-shell.js] --> B[Load HTML partials]
+    B --> C[app.js]
+    C --> D[01-core.js]
+    D --> E[02-weather.js]
+    E --> F[03-ui-and-trip-creation.js]
+    F --> G[04-dashboard.js]
+    G --> H[05-trip-and-expenses.js]
+    H --> I[06-debts.js]
+    I --> J[07-polls.js]
+    J --> K[08-itinerary-cafes-packing.js]
+    K --> L[09-cloud-sync.js]
+    L --> M[10-auth.js]
+    M --> N[11-app-init-and-sharing.js]
+    N --> O[12-packing-renderer.js]
+```
+
+React is used only where it adds value without forcing a risky rewrite:
+
+- React and ReactDOM are loaded from CDN in `index.html`.
+- `js/dashboard-react.js` defines the `DashboardTrips` component.
+- `js/04-dashboard.js` prepares the existing trip-card markup.
+- React mounts the Recent Journeys area while the rest of the application remains compatible with the existing vanilla-JS functions.
+
+## Limitations and future improvements
+
+- Currency handling should become configurable instead of being fixed in the interface.
+- Cafe data is currently curated/fallback data; a production cafe provider should be called through the backend so API credentials are not exposed.
+- Receipt files are stored locally by the backend and would benefit from object storage in production.
+- The application can be migrated gradually to a full React build if the number of interactive components grows.
+- Trip collaboration, notifications, and real-time updates are future opportunities.
+- Automated unit, integration, and end-to-end tests should be added before production deployment.
+- A production deployment should serve the frontend and API over HTTPS with secure cookie or token-storage practices.
+
+## Viva explanation
+
+> TripSplit is a full-stack group travel planning application. The frontend uses HTML5, CSS3, vanilla JavaScript, and a small React component for the Dashboard's Recent Journeys section. The backend is a Node.js and Express REST API. MongoDB stores users, trips, and expenses through Mongoose. JWT authenticates protected requests, bcryptjs hashes passwords, and Multer handles receipt uploads. The application is modularised into HTML partials, ordered JavaScript feature files, CSS feature files, backend routes, models, and middleware.
+
+## License
+
+No license has been declared yet. Add a `LICENSE` file before distributing the project publicly.
