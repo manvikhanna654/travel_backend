@@ -62,6 +62,24 @@ TripSplit gives a travelling group one place to:
 | Weather | Geocoding, forecast, air quality, and weather card | Open-Meteo and `js/02-weather.js` |
 | Receipts | Image/PDF upload and protected retrieval | Express and Multer |
 
+## Typical user journey
+
+```mermaid
+flowchart TD
+    A[Open TripSplit] --> B[Create account or log in]
+    B --> C[Create a trip]
+    C --> D[Add travellers, dates, budget, and destination]
+    D --> E[Open the trip workspace]
+    E --> F[Plan itinerary and vote on activities]
+    E --> G[Record shared expenses and receipts]
+    E --> H[Find cafes and manage packing]
+    F --> I[Review confirmed plans]
+    G --> J[Calculate balances]
+    H --> J
+    I --> K[Enjoy the trip]
+    J --> L[Settle up with fewer payments]
+```
+
 ## Architecture
 
 TripSplit uses a static frontend with an Express/MongoDB backend. The frontend has no bundler: the app shell loads HTML partials first, then `app.js` loads the ordered feature scripts from `js/`.
