@@ -58,6 +58,7 @@ travel/
 |-- styles/      # Feature-specific CSS entry files
 |-- styles.css   # Shared design system and legacy component styles
 |-- app.js       # App state, rendering, calculations, and event handlers
+|-- js/          # Ordered feature scripts loaded by app.js
 |-- server/      # Express backend with auth, trips, and expenses API
 |   |-- server.js
 |   |-- models/
