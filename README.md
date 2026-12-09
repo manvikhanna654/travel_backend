@@ -478,6 +478,22 @@ React is used only where it adds value without forcing a risky rewrite:
 - `js/04-dashboard.js` prepares the existing trip-card markup.
 - React mounts the Recent Journeys area while the rest of the application remains compatible with the existing vanilla-JS functions.
 
+### Frontend navigation map
+
+The app keeps the main journey workspace in one page and switches visible sections with JavaScript:
+
+```text
+showPage('dashboard')  → Journals / Recent Journeys
+showPage('trip')       → Current trip workspace
+
+switchTab('expenses')  → Expenses and budget
+switchTab('itinerary') → Itinerary and activities
+switchTab('cafes')     → Cafe suggestions
+switchTab('packing')   → Packing checklist
+switchTab('polls')     → Activity polls
+switchTab('debts')     → Settlement calculations
+```
+
 ## Limitations and future improvements
 
 - Currency handling should become configurable instead of being fixed in the interface.
