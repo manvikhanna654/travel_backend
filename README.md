@@ -379,6 +379,36 @@ JWT_SECRET=replace-with-a-long-random-secret
 
 Never commit real database credentials or JWT secrets. The `.env` file should remain local.
 
+## Troubleshooting
+
+### The frontend shows a loading or partial-page error
+
+Run the frontend through an HTTP server. The app shell loads files from `html/` with `fetch`, so `file://` URLs can block those requests.
+
+```bash
+python -m http.server 5501
+```
+
+### Login or trips cannot reach the backend
+
+Confirm that the API is running on port `5000` and that the frontend points to the same port in `API_BASE`.
+
+```text
+http://localhost:5000/api/health
+```
+
+### MongoDB connection errors appear in the server terminal
+
+Check `MONGODB_URI` in `server/.env`, confirm that MongoDB is running or that the Atlas cluster is reachable, and restart `npm start`.
+
+### Protected API calls return 401
+
+Log in again so the browser receives a fresh JWT, then check that requests include `Authorization: Bearer <JWT_TOKEN>`.
+
+### Images or weather are unavailable
+
+The app depends on external image and weather services. The core trip interface can still load, but destination images, weather, or AQI values may be unavailable when those services are offline.
+
 ## Data and authentication
 
 ### Database models
