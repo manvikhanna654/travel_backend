@@ -428,6 +428,17 @@ The app depends on external image and weather services. The core trip interface 
 - `Trip`: owner, members, client trip ID, and the complete trip data object.
 - `Expense`: trip, description, amount, category, payer, split participants, and settlement state.
 
+### Data relationships
+
+```text
+User 1 ──────── * Trip
+User * ──────── * Trip members
+Trip 1 ──────── * Expense
+Expense * ───── * Traveller split participants
+```
+
+The `Trip` model stores the client-side trip document, while the `Expense` model supports protected expense operations and ownership checks through the related trip.
+
 ### Authentication flow
 
 1. The user signs up or logs in.
