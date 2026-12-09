@@ -4,6 +4,17 @@
 
 TripSplit is a scrapbook-inspired group travel planner. It combines trip planning and expense management in one responsive web application so a group can organise the details of a journey without losing the fun of the journey itself.
 
+### Project snapshot
+
+| Item | Value |
+|---|---|
+| Application type | Full-stack group travel planner |
+| Frontend style | Static HTML shell with modular JavaScript and a focused React component |
+| Backend style | REST API built with Express |
+| Primary database | MongoDB |
+| Default API port | `5000` |
+| Default frontend port | `5501` |
+
 ## Contents
 
 - [What the project does](#what-the-project-does)
