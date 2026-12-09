@@ -271,6 +271,19 @@ Authorization: Bearer <JWT_TOKEN>
 
 For example, `server.js` mounts `/api/trips`, while `trips.routes.js` defines `GET /`, `POST /`, `GET /:tripId`, and `DELETE /:tripId`. Together they form the complete `/api/trips` endpoints.
 
+### Useful code locations
+
+| If you want to inspect... | Start here |
+|---|---|
+| Shared frontend state and API helper | `js/01-core.js` |
+| Dashboard trip cards | `js/04-dashboard.js` |
+| React dashboard integration | `js/dashboard-react.js` |
+| Expense calculations and Chart.js | `js/05-trip-and-expenses.js` |
+| Debt simplification | `js/06-debts.js` |
+| JWT middleware | `server/middleware/auth.middleware.js` |
+| MongoDB schemas | `server/models/` |
+| Backend route mounting | `server/server.js` |
+
 ## Application flow
 
 ```mermaid
