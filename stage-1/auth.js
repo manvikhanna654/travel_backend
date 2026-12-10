@@ -10,7 +10,7 @@ const termsField = document.querySelector('#auth-terms');
 const error = document.querySelector('#auth-error');
 const submit = document.querySelector('#auth-submit');
 let mode = params.get('mode') === 'signup' ? 'signup' : 'login';
-const API_BASE = 'http://localhost:5000/api';
+const API_BASE = window.TRIPSPLIT_API_BASE || 'http://localhost:5000/api';
 
 function setMode(nextMode) {
   mode = nextMode;
